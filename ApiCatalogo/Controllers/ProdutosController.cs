@@ -1,81 +1,51 @@
-﻿using ApiCatalogo.Domain.Entities;
-using ApiCatalogo.Domain.Interfaces.Repository;
-using ApiCatalogo.Repository.Database.UnitOfWork.Interfaces;
+﻿using ApiCatalogo.App.Services;
+using ApiCatalogo.Domain.Dtos;
 using ApiCatalogo.Shared.Extensions.Filters;
 using Microsoft.AspNetCore.Mvc;
-using System.Linq;
 
 namespace ApiCatalogo.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
 
-public class ProdutosController : ControllerBase
+public class ProdutosController(IProdutosService produtosService) : ControllerBase
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public ProdutosController(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork; 
-    }
 
     [HttpGet]
     [ServiceFilter(typeof(ApiLoggingFilter))]
-    public async Task<ActionResult<IEnumerable<Produto>>> GetProdutos()
+    public async Task<ActionResult<IEnumerable<ProdutoDto>>> GetProdutos()
     {
-        var produtos = await _unitOfWork.ProdutosRepository.GetAllAsync();
-
-        if (produtos == null || !produtos.Any())
-            return NotFound();
-
+        var produtos = await produtosService.GetAllAsync();
         return Ok(produtos);
     }
 
     [HttpGet("searchFor/{id}")]
-    public async Task<ActionResult<Produto>> GetProdutos(int id)
+    public async Task<ActionResult<ProdutoDto>> GetProdutoById(int id)
     {
-        try
-        {
-            var produto = await _unitOfWork.ProdutosRepository.GetAsync(p => p.ProdutoId == id);
-            if (produto == null)
-                return NotFound("Produto não encontrado.");
-
-            return Ok(produto);
-        }
-        catch
-        {
-            return NotFound("Produto não encontrado.");
-        }
+        var produto = await produtosService.GetByIdAsync(id);
+        return produto is null
+            ? NotFound("Produto não encontrado.")
+            : Ok(produto);
     }
 
     [HttpPost]
-    public async Task<ActionResult> CreateProduto([FromBody] Produto produto)
+    public async Task<ActionResult<ProdutoDto>> CreateProduto([FromBody] ProdutoDto produto)
     {
-        var result = await _unitOfWork.ProdutosRepository.AddAsync(produto);
-        _unitOfWork.Commit();
-        return Ok(result);
+        var created = await produtosService.CreateAsync(produto);
+        return CreatedAtAction(nameof(GetProdutoById), new { id = created.ProdutoId }, created);
     }
 
     [HttpPut("{id}")]
-    public async Task<ActionResult> UpdateProduto(Produto produto)
+    public async Task<ActionResult<ProdutoDto>> UpdateProduto(int id, [FromBody] ProdutoDto produto)
     {
-        var updated = await _unitOfWork.ProdutosRepository.UpdateAsync(produto);
-        _unitOfWork.Commit();
-        return Ok(updated);
+        var updated = await produtosService.UpdateAsync(id, produto);
+        return updated is null ? NotFound("Produto não encontrado.") : Ok(updated);
     }
 
     [HttpDelete("{id}")]
-    public async Task<ActionResult> DeleteProduto(int id)
+    public async Task<IActionResult> DeleteProduto(int id)
     {
-        var produto = await _unitOfWork.ProdutosRepository.GetAsync(p => p.ProdutoId == id);
-        if (produto == null)
-            return BadRequest("Produto não encontrado");
-
-        var removed = await _unitOfWork.ProdutosRepository.DeleteAsync(produto);
-        _unitOfWork.Commit();
-        if (!removed)
-            return BadRequest("Falha ao remover o produto");
-
-        return NoContent();
+        var deleted = await produtosService.DeleteAsync(id);
+        return deleted ? NoContent() : NotFound("Produto não encontrado.");
     }
 }

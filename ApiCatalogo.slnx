@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ApiCatalogo.App/Catalogo.App.csproj" Id="b6bbe857-dc5d-4da5-ad3c-1b7b809b4af6" />
+  <Project Path="ApiCatalogo.CrossCutting/Catalogo.CrossCutting.csproj" Id="a68aa8de-8c28-4b08-8bc3-f10a2e5e8334" />
+  <Project Path="ApiCatalogo.Domain/Catalogo.Domain.csproj" Id="7c1c5824-35b7-4941-93a3-2292bde05438" />
+  <Project Path="ApiCatalogo.Infra/Catalogo.Infra.csproj" Id="62c9dc3c-f27b-424b-b6cd-651f04520529" />
+  <Project Path="ApiCatalogo/Catalogo.Api.csproj" />
+</Solution>
